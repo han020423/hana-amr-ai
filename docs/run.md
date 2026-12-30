@@ -46,7 +46,7 @@ ros2 launch amr_ai_bringup amr02_ai.launch.py camera:=driving domain:=31 \
 | `acs` | mock | mock = 가짜 ACS(127.0.0.1:18080) / real = 실제 ACS / off |
 | `acs_url` | (비움) | `acs:=real` 주소. 비우면 개발 ACS 주소(코드 기본값) |
 | `acs_token_file` | (비움) | 키 파일 경로. 비우면 `~/.config/vlm/acs_token`이 있으면 그것 |
-| `record` | false | ros2 bag 녹화(`~/bags/amr02_ai_<월일_시분초>`, 영상 제외) |
+| `record` | false | ros2 bag 녹화(`~/bags/amr02_ai_<월일_시분초>`, 영상 제외, 주행 상태 글 토픽 포함) + 실행 폴더(`~/ai_logs/<시각>/`)에 상태 안내 기록 `status_voice_dump.jsonl`(끌 때 씀), TTS 기록 `tts.jsonl`, CPU 기록 `sysmon.jsonl`(2초마다) |
 | `vlm_record` | false | VLM 사진·결과 저장 |
 | `tts` | true | 음성 |
 | `show_window` | false | 객체탐지 창·VLM 창 |
@@ -55,6 +55,16 @@ ros2 launch amr_ai_bringup amr02_ai.launch.py camera:=driving domain:=31 \
 | `serial` | HA-AMR-002 | ACS 기체 번호 |
 | `vision_ws` / `voice_ws` / `vlm_dir` | `~/Desktop/amr/amr_vision_int8_wbf_rag_ws` / `~/ai_status_voice_ws` / `~/Desktop/amr/vlm` | 설치 위치. 이 저장소로 새로 설치하면 `~/amr_vision_int8_wbf_rag_ws` / `~/ai_status_voice_ws` / `~/hana-amr-ai/vlm` |
 
+- `record:=true` 기록으로 보는 것
+
+  | 파일·토픽 | 내용 |
+  |---|---|
+  | bag `/amr/voice/text`, `/amr/status/text`·`summary`, `/amr/voice/speaking` | 낸 주변·관제 문장, 재생한 시각 |
+  | bag `/amr/vision/detections`·`objects3d`·`path_block`·`status` | 찾은 물체, 막힘 판정, 처리 속도·버린 수 |
+  | bag `/real_amr/saved_map/*_status`, `/real_amr/localization/*`, `/frontier/path_stop_*`, `/mapex/*` | 주행 단계·위치 추정·경로 정지. 주행 녹화는 다음 주행 때 지워져서 AI 녹화에 같이 남김 |
+  | `status_voice_dump.jsonl` | 상태 안내 엔진이 판단한 상태·안내·LLM·경고·사건 전체. Ctrl+C로 끌 때 한 번 씀(갑자기 멈추면 안 남음) |
+  | `tts.jsonl` | 안내마다 받음→소리 시작 ms, 캐시, 버림·끊김 |
+  | `sysmon.jsonl` | 2초마다 전체 CPU, 프로세스별 순간 CPU %, CPU·메모리 대기 압력, 메모리, 온도, 새 커널 메시지(`kernel.dmesg_restrict=0`일 때). 매 줄 디스크에 바로 씀 |
 - VLM은 `block_trigger:=stop`으로 고정됨(`/amr/safety/*_stopped`로 정지 알림). 인자로 바꿀 수 없음
 - 로봇별 값은 [robots.md](robots.md)
 
