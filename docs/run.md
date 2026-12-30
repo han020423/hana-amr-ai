@@ -7,9 +7,8 @@
 3. IPC: AI 묶음 실행
 
 ```bash
-# 젯슨
-cd ~/Desktop/vlm && source /opt/ros/jazzy/setup.bash && source ros2_install/setup.bash
-ros2 launch vlm_bridge jetson.launch.py situation_enable:=true llm_enable:=true peer:=<IPC 주소>
+# 젯슨 (자세히: jetson/README.md)
+bash ~/hana-amr-ai/jetson/run.sh <IPC 주소>
 
 # IPC
 ros2 launch amr_ai_bringup amr02_ai.launch.py
@@ -17,7 +16,22 @@ ros2 launch amr_ai_bringup amr02_ai.launch.py
 
 - 젯슨은 `MODEL_READY`가 나오면 준비됨. LLM 노드는 VLM 준비 뒤에 시작
 - IPC 화면에는 안내 문장, 꺼진 묶음 알림, 오류 줄만 나옴. 나머지는 `~/ai_logs/<시각>/<묶음>.log`, 켠 명령은 `plan.txt`
-- 끄기: Ctrl+C 한 번. VLM은 최대 약 40초 걸림
+- 끄기: Ctrl+C 한 번. VLM은 최대 약 40초
+- 묶음 실행을 켜는 터미널은 `source /opt/ros/jazzy/setup.bash`와 객체탐지 ws `install/setup.bash`만. 묶음마다 `ai_env.bash`가 자기 환경을 따로 불러서 `~/.bashrc`의 VLM 환경 줄이 필요 없음
+
+## 새 IPC(.63)에서 쓴 명령
+
+설치 위치·IPC 주소가 기본값과 달라서 `ipc_addr:=`, `vision_ws:=`, `vlm_dir:=`를 꼭 줌.
+
+```bash
+ros2 launch amr_ai_bringup amr02_ai.launch.py camera:=driving domain:=31 \
+  vision_ws:=~/amr_vision_int8_wbf_rag_ws vlm_dir:=~/hana-amr-ai/vlm voice_ws:=~/ai_status_voice_ws \
+  ipc_addr:=192.168.0.63 acs:=mock tts:=false
+```
+
+- 주행 카메라 토픽(도메인 31)을 다리 노드가 받아 `/ai/camera/*`로 냄
+- 보정값 파일 `~/.config/amr_camera_bridge/camera_calibration.json` 필요([install.md](install.md))
+- 이 명령으로 생기는 문제: [known_issues.md](known_issues.md) "새 IPC(.63)"
 
 ## 묶음 실행 인자 (`amr02_ai.launch.py`)
 
@@ -35,18 +49,21 @@ ros2 launch amr_ai_bringup amr02_ai.launch.py
 | `tts` | true | 음성 |
 | `show_window` | false | 객체탐지 창·VLM 창 |
 | `jetson` | 192.168.0.26 | 젯슨 주소 |
-| `ipc_addr` | 192.168.0.250 | IPC 이더넷 주소(상태 안내 통신 설정) |
+| `ipc_addr` | 192.168.0.250 | IPC 이더넷 주소(상태 안내 통신 설정). 새 IPC는 192.168.0.63 |
 | `serial` | HA-AMR-002 | ACS 기체 번호 |
-| `vision_ws` / `voice_ws` / `vlm_dir` | `~/Desktop/amr/amr_vision_int8_wbf_rag_ws` / `~/ai_status_voice_ws` / `~/Desktop/amr/vlm` | 설치 위치 |
+| `vision_ws` / `voice_ws` / `vlm_dir` | `~/Desktop/amr/amr_vision_int8_wbf_rag_ws` / `~/ai_status_voice_ws` / `~/Desktop/amr/vlm` | 설치 위치. 이 저장소로 새로 설치하면 `~/amr_vision_int8_wbf_rag_ws` / `~/ai_status_voice_ws` / `~/hana-amr-ai/vlm` |
 
-로봇별 값은 [robots.md](robots.md).
+- VLM은 `block_trigger:=stop`으로 고정됨(`/amr/safety/*_stopped`로 정지 알림). 인자로 바꿀 수 없음
+- 로봇별 값은 [robots.md](robots.md)
 
 ## 하나씩 켜기 (문제 찾을 때)
 
-`ai_env.bash`가 묶음별 환경을 불러옴. 터미널마다 하나씩.
+`ai_env.bash`가 묶음별 환경을 불러옴. 터미널마다 하나씩, 그 터미널에서만 `source`.
+`~/.bashrc`에 넣지 않음. 넣으면 주행이 `bash -ic`로 켜질 때 주행 통신 설정이 바뀜([install.md](install.md)).
 
 ```bash
 E=<객체탐지 ws>/install/amr_ai_bringup/share/amr_ai_bringup/scripts/ai_env.bash
+export AI_VISION_WS=<객체탐지 ws> AI_VLM_DIR=<VLM 폴더> AI_VOICE_WS=<상태 안내 ws> AI_ROS_DOMAIN_ID=<도메인>   # 기본값과 다를 때
 source $E vision && ros2 launch amr_camera_bridge camera_bridge.launch.py nice:=10
 source $E vision && nice -n 10 ros2 launch amr_vision vision.launch.py show_window:=false
 source $E acs    && python3 tools/acs_mock/server.py --port 18080 --out ~/acs_mock_$(date +%Y%m%d)
@@ -57,6 +74,7 @@ source $E voice  && ros2 launch amr_status_voice ai_status_voice.launch.py ipc_a
 
 - 토픽만 볼 때: `source $E vision`(AI 토픽), `source $E voice_dds`(제어 토픽도 보임)
 - `ai_env.bash`는 `<vlm_dir>/scripts/ipc_env.bash`를 부름
+- 정지 신호(`/amr/safety/*_stopped`)가 없는 곳은 VLM을 `block_trigger:=path_block`으로 켬
 
 ## 패키지별 주요 인자
 

@@ -1,5 +1,9 @@
 # 상태 안내(amr_status_voice 0.28.0, LLM 연결 ROS 2 액션 전환 + 한국어 12/14) 실제 AMR 설치 안내 — IPC + 젯슨 (12/09, 12/15 보완)
 
+> 12/30: 이 문서는 예전 저장소(비공개 amr_detection) 기준. 이 저장소(han020423/hana-amr-ai)로 설치할 때는 [docs/install.md](../../../docs/install.md)를 따름.
+> 다른 점: ws 이름은 `~/ai_status_voice_ws`(이 문서는 `~/amr_status_voice_ws`), 저장소는 `git clone https://github.com/han020423/hana-amr-ai.git`,
+> 번역 모델 ft3는 `bash models/get_models.sh --only ft3`(→ `~/ai_status_voice/models/`). 통신 설정(2-2) 설명은 그대로 맞음.
+
 > 12/15 보완: 저장소·번역 모델 받기(1절), 번역 켜기(2-1), **제어가 Cyclone + loopback 전용인 IPC(AMR-02)에서의 제어 토픽도 받는 통신 설정(2-2)**,
 > 젯슨 명령 source 줄·peer(3절), ros2 데몬(4절), AI 환경 파일 경로가 장비마다 다름(1·4절). 노트북 이식 테스트(12/15 오전)에서 빠졌던 점들이다.
 

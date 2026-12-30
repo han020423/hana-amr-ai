@@ -2,13 +2,26 @@
 # Ubuntu24.04/ROS2 Jazzy의 INT8 CPU + 사람 WBF 결합 + 깊이 장애물·등록 물체 검색 전달본 최초 설치.
 # 기존 전달본(~/amr_vision_int8_ws, ~/amr_vision_int8_wbf_ws)과 패키지 이름이 같으므로 별도
 # 워크스페이스를 쓴다. 가상환경 없이 실행 계정의 사용자 Python 경로를 사용한다. apt만 sudo로
-# 실행하며 OS Python/다른 ROS 워크스페이스/기존 전달본은 덮어쓰지 않는다.
+# 실행하며 OS Python/다른 ROS 워크스페이스/기존 전달본은 덮어쓰지 않는다. ~/.bashrc는 건드리지 않는다.
+#
+#   bash install.sh               # apt·udev(sudo) + pip + 빌드
+#   bash install.sh --skip-apt    # apt·udev 건너뜀(이미 깔린 PC, sudo 안 부름)
+#   bash install.sh --skip-pip    # 파이썬 패키지 설치 건너뜀(버전 확인은 함)
 set -euo pipefail
 bundle_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 vision_workspace="${HOME}/amr_vision_int8_wbf_rag_ws"
 vision_python=/usr/bin/python3
-if [[ "$(id -u)" == 0 || $# -ne 0 ]]; then
-  echo '일반 사용자로 bash install.sh를 실행하세요. sudo bash/추가 옵션은 사용하지 않습니다.' >&2; exit 1
+skip_apt=false
+skip_pip=false
+for option in "$@"; do
+  case "${option}" in
+    --skip-apt) skip_apt=true ;;
+    --skip-pip) skip_pip=true ;;
+    *) echo "알 수 없는 옵션: ${option} (--skip-apt, --skip-pip)" >&2; exit 1 ;;
+  esac
+done
+if [[ "$(id -u)" == 0 ]]; then
+  echo '일반 사용자로 bash install.sh를 실행하세요. sudo bash는 쓰지 않습니다.' >&2; exit 1
 fi
 source /etc/os-release
 if [[ "${ID:-}" != ubuntu || "${VERSION_ID:-}" != 24.04 || "$(uname -m)" != x86_64 ]]; then
@@ -27,6 +40,7 @@ for vision_package in amr_vision_msgs amr_vision; do
     fi
   fi
 done
+if ! "${skip_apt}"; then
 sudo apt-get update
 sudo apt-get install -y build-essential cmake python3-dev python3-pip \
   python3-colcon-common-extensions libgl1 libglib2.0-0t64 \
@@ -40,12 +54,19 @@ if [[ ! -e "${camera_rule}" ]]; then
 fi
 sudo udevadm control --reload-rules
 sudo udevadm trigger --subsystem-match=usb --attr-match=idVendor=2bc5
+else
+  echo 'apt·udev 건너뜀(--skip-apt)'
+fi
 vision_user_site="$("${vision_python}" -m site --user-site)"
 # CPU wheel을 명시하여 CUDA 런타임이 포함된 Torch를 받지 않는다. 사용자 패키지는 다른
 # Python 프로그램과 공유되므로 충돌 시 아래 버전 검증에서 명시적으로 중단한다.
-"${vision_python}" -m pip install --target "${vision_user_site}" \
-  --extra-index-url https://download.pytorch.org/whl/cpu \
-  -r "${bundle_root}/src/amr_vision/requirements-inference.txt"
+if ! "${skip_pip}"; then
+  "${vision_python}" -m pip install --target "${vision_user_site}" \
+    --extra-index-url https://download.pytorch.org/whl/cpu \
+    -r "${bundle_root}/src/amr_vision/requirements-inference.txt"
+else
+  echo '파이썬 패키지 설치 건너뜀(--skip-pip). 버전 확인만 함'
+fi
 set +u
 source /opt/ros/jazzy/setup.bash
 set -u
@@ -61,13 +82,16 @@ done
 cd "${vision_workspace}"
 "${vision_python}" -m colcon build --symlink-install --packages-select amr_vision_msgs amr_vision \
   --cmake-force-configure --cmake-args "-DPython3_EXECUTABLE=${vision_python}"
-# 임베딩 모델(VLM 프로젝트 PoC 결과)이 들어 있으면 열어서 확인한다. 없으면 등록 검색만 쓸 수 없다.
-if [[ -f "${bundle_root}/src/amr_vision/models/embedding/embedding.json" ]]; then
+# 등록 물체 검색 모델: 설정(vision*.yaml embedding_model_path) 기본값은 ~/rag_test/dinov2_small.
+# 그 폴더가 있으면 열어서 확인한다. AMR-02 설정은 IPC 등록 검색을 꺼 둠(registry_enable: false, 젯슨이 함).
+embedding_dir="${HOME}/rag_test/dinov2_small"
+if [[ -f "${embedding_dir}/embedding.json" ]]; then
   set +u
   source "${vision_workspace}/install/setup.bash"
   set -u
-  ros2 run amr_vision registry_tool --no-reload --no-node check-model
+  ros2 run amr_vision registry_tool --no-reload --no-node --model "${embedding_dir}" check-model \
+    || echo "등록 검색 모델 확인 실패(${embedding_dir}). 등록 검색을 켤 때만 필요"
 else
-  echo '임베딩 모델 없음(src/amr_vision/models/embedding). 등록 물체 검색(registry_enable)은 모델을 넣고 다시 설치한 뒤 사용합니다.'
+  echo "등록 검색 모델 없음(${embedding_dir}). 등록 검색(registry_enable)을 켤 때만 필요. 받기: bash models/get_models.sh --only dinov2_ipc,gallery"
 fi
-echo '설치 완료. 사용방법.txt의 실행 명령을 입력하세요. 설치 후 전달 폴더는 이동하지 마세요.'
+echo '설치 완료. 실행 명령은 저장소 docs/run.md. 설치 뒤 저장소 폴더는 옮기지 않음(ws의 src가 이 폴더를 가리킴).'

@@ -8,13 +8,24 @@
 |---|---|
 | 지금 IPC 설치본 | AMR-02 IPC는 예전 저장소(amr_detection, vlm)에서 설치됨. 이 저장소로 바꿔 설치한 적 없음 |
 | 설치 스크립트 | `deploy/ipc_amr02`는 모델이 깃에 있는 예전 저장소 기준. 이 저장소에서는 묶음 만들기가 멈춤([deploy/README.md](../deploy/README.md)) |
-| 젯슨 폴더 | 깃이 아닌 복사본. 처음부터 만드는 절차 없음. 4B·1.7B 모델 만든 기록이 이 저장소에 없음 |
+| 젯슨 폴더 | 지금 젯슨 두 대는 깃이 아닌 복사본. 처음부터 세우는 순서는 [jetson/README.md](../jetson/README.md)에 적었지만 새 젯슨에 처음부터 해 본 적 없음. 4B 만든 기록, 1.7B 원본 리비전 기록 없음 |
 | 번역 패키지 경로 | 상태 안내 `translate_pylib` 기본값이 옛 폴더 `~/hana-vlm-integration/2_vlm_IPC/.pylib/translate`. 묶음 실행은 이 값을 넘기지 않음 |
 | AMR-01 | 묶음 실행이 상태 안내 설정(`status_voice_amr02.yaml`)을 넘기지 않음. AMR-01에서 AI를 돌려 본 기록 없음 |
 | 주행 통합 | `camera:=driving`은 AMR-02 실제 카메라로 도메인 61에서만 시험. 도메인 31·주행 프로그램 전체와 같이 돌린 기록 없음 |
 | 카메라 토픽 이름 | 제어 카메라 프로그램이 12/23부터 원본 토픽(`/camera/depth/image_raw` 등)도 냄. `camera:=control` 다리 노드 출력과 이름이 겹칠 수 있음(확인 안 됨) |
 | 젯슨 없이 | 젯슨을 끈 채 처음부터 끝까지 돌린 확인 없음 |
-| 번역 모델 받기 | `setup_ipc.sh`의 번역 모델 자동 받기는 비공개 GitHub Release 기준. 파일을 직접 두는 방법만 남음([install.md](install.md)) |
+
+## 새 IPC(.63)
+
+12/30 새 IPC에 이 저장소로 설치하고 `camera:=driving domain:=31`로 켤 때 나온 것([run.md](run.md)).
+
+| 항목 | 내용 |
+|---|---|
+| 정지 신호 | 새 IPC(.63)는 아직 제어와 통합 전이라 `/amr/safety/*_stopped`가 없음. 통합되면 들어옴. 그전에는 VLM 정지 알림 안 나감. 묶음 실행은 VLM을 `block_trigger:=stop`으로 고정(인자로 못 바꿈) |
+| 상태 안내 통신 | 상태 안내 통신 설정은 127.0.0.1 참가자 인덱스 0~95만 찾음(`ai_status_voice.launch.py` `MAX_INDEX = 95`, AMR-02 제어 Cyclone 값). 주행 Cyclone은 120까지 씀. 96~120 참가자의 토픽은 못 받을 수 있음(확인 안 됨) |
+| 카메라 보정값 | 주행 카메라 노드가 `/camera/color/camera_info`를 내지 않음. 다리 노드는 보정값 파일(`~/.config/amr_camera_bridge/camera_calibration.json`)이 있어야 깊이를 컬러에 맞춤 |
+| `~/.bashrc` | VLM 환경 줄이 터미널 전체 통신 설정을 바꿔 `bash -ic`로 켜지는 주행 설정이 바뀜. 새 IPC에는 넣지 않음. 12/30부터 `setup_ipc.sh` 기본이 안 넣기 |
+| 묶음 실행 기본값 | `ipc_addr`(192.168.0.250), `vision_ws`, `vlm_dir` 기본값이 AMR-02 .250 설치 기준. 새 IPC는 셋 다 줘야 함 |
 
 ## 기능
 
@@ -27,7 +38,7 @@
 | 상태 안내 | 막힌 쪽 키를 누르고 0.3초 안에 풀리면 안내가 잠깐 시작됨. 그대로 두기로 함 |
 | 뒤 라이다 경고 | 진단 경고 원인 확인 안 됨. 경고 이름만으로 원인을 정하지 않음 |
 | 배터리·리프트 토픽 | 상태 안내 설계의 `/amr/battery`·`/amr/lift_state`는 가칭. AMR-02 설정에서는 꺼 둠 |
-| 등록 물체 | IPC 등록 비교는 꺼 둠(`registry_enable: false`). 젯슨이 함. 갤러리는 데이터라 따로 넘김 |
+| 등록 물체 | IPC 등록 비교는 꺼 둠(`registry_enable: false`). 젯슨이 함. 갤러리는 Releases `gallery` |
 
 ## 남은 일
 
