@@ -139,3 +139,16 @@ def test_f_localization_recovery_path_stop_not_obstacle():
         return d
     e = M.run(s, 12, ov=AMR02)
     assert not obs(e), [(x['t'], x['kind']) for x in e.voice_log]
+
+
+def test_g_front_stop_without_lidar_distance_no_crash_person_name():
+    """앞 정지 신호가 켜졌는데 라이다 거리 토픽이 없고(거리 None) AI 감지가 있으면 엔진 이름 맞추기가 TypeError로 tick을 건너뛰던 것."""
+    def s(t):
+        d = M.st('RUNNING' if t < 3 else 'REPLANNING', True, '다음 정지 지점까지 1.10 m', 300 if t < 3 else 0)
+        d['/frontier/front_stop_active'] = t >= 3
+        d['/amr/vision/detections'] = [PERSON]
+        return d
+    e = M.run(s, 6, ov=AMR02)
+    v = obs(e)
+    assert e.f['front_stop'] and e.f['obstacle']['dist_m'] is None
+    assert v and 3.0 <= v[0]['t'] <= 3.2 and v[0]['text_ko_tmpl'] == '앞에 사람이 있어 멈췄습니다. 길을 비켜 주세요.'

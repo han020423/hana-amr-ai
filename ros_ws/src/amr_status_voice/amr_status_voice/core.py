@@ -54,6 +54,19 @@ def _control_v5(f, lang='en'):
 
 
 engine4.T.control = _control_v5
+import facts6 as _F6  # noqa: E402
+_identify0 = _F6.FactBuilder._identify
+
+
+def _identify_safe(self, ob, dets):
+    """12/30: 앞 정지(/frontier/front_stop_active) 물체는 라이다 거리 토픽이 없으면(AMR-02 자율주행) 거리 None → 엔진 _identify가
+    거리 빼기에서 TypeError(판단 tick 전체가 건너뛰어져 안내·관제가 멈춤). 거리가 없으면 이름 맞추기를 건너뜀(주변 안내 이름은 LiveEngine._voice_f)."""
+    if ob is not None and ob.get('dist_m') is None:
+        return
+    return _identify0(self, ob, dets)
+
+
+_F6.FactBuilder._identify = _identify_safe
 # 12/14 한국어 틀 고침(주변 장애물 정지 "치워 주세요" → "길을 비워 주세요", 표에 없는 이름 → 물건). 영어 틀은 그대로.
 from . import ko as _ko  # noqa: E402
 from . import motor_watch as MW  # noqa: E402
