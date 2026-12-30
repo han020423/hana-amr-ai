@@ -1,0 +1,50 @@
+# ROS 빌드 결과
+build/
+install/
+log/
+ros2_install/
+.cache/
+
+# 파이썬
+__pycache__/
+*.pyc
+.venv*/
+.pylib/
+.pytest_cache/
+
+# 모델 파일: 깃에 넣지 않음(목록은 models/README.md, 파일은 따로 넘김)
+*.pt
+*.bin
+*.onnx
+*.engine
+*.plan
+*.safetensors
+*.gguf
+ros_ws/src/amr_vision/models/*_openvino_model/
+vlm/models/**
+!vlm/models/**/
+!vlm/models/**/source_record.json
+!vlm/models/**/quantization_record.json
+!vlm/models/**/model_lock.json
+!vlm/models/**/export.json
+
+# 녹화·실행 결과
+*.bag
+*.db3
+*.mcap
+*.mp4
+*.avi
+*.wav
+bags/
+results/
+snapshots/
+events/
+dist/
+
+# 비밀 설정(ACS 키 등): 저장소 밖(~/.config/vlm/acs_token)에 두고 여기에는 넣지 않음
+acs_token
+*.token
+*.key
+.env
+*secret*
+*.egg-info/
