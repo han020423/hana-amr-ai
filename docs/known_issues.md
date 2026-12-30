@@ -26,6 +26,9 @@
 | 카메라 보정값 | 주행 카메라 노드가 `/camera/color/camera_info`를 내지 않음. 다리 노드는 보정값 파일(`~/.config/amr_camera_bridge/camera_calibration.json`)이 있어야 깊이를 컬러에 맞춤 |
 | `~/.bashrc` | VLM 환경 줄이 터미널 전체 통신 설정을 바꿔 `bash -ic`로 켜지는 주행 설정이 바뀜. 새 IPC에는 넣지 않음. 12/30부터 `setup_ipc.sh` 기본이 안 넣기 |
 | 묶음 실행 기본값 | `ipc_addr`(192.168.0.250), `vision_ws`, `vlm_dir` 기본값이 AMR-02 .250 설치 기준. 새 IPC는 셋 다 줘야 함 |
+| CPU 경합 | 주행(SLAM·자율주행)과 AI가 같은 IPC에서 돎. 객체탐지 CPU(추론 스레드 12개)가 600%를 넘고 CPU 대기 압력 27%, 처리 약 4.3장/초. 객체탐지를 GPU로(`vision_device:=intel:gpu`) 옮기는 것으로 대응. GPU로 켠 실제 운행 결과는 아직 없음 |
+| TTS 메모리 | 켤 때 미리 만들 문장 때문에 3~4분 CPU를 많이 쓰고, 그 뒤 메모리 약 4.5GB를 계속 차지함 |
+| 카메라 USB | 카메라가 USB 2.0(480M)으로 붙고, 12/30에 세 번 빠졌다 다시 붙음. 같은 날 IPC가 두 번 멈춘 것도 그 직후였음(원인 확정 안 됨) |
 
 ## 기능
 

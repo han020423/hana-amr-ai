@@ -71,6 +71,21 @@ pip install --user --break-system-packages numba==0.60.0      # 없으면 numpy�
 - AMR-01: 주행 카메라 프로그램을 끈 상태에서 `read_orbbec_calibration.py --robot AMR-01`
 - 다른 위치면 묶음 실행 `calibration_file:=`
 
+객체탐지 GPU (선택, Intel 내장 GPU가 있는 IPC):
+
+- 커널 드라이버(i915·xe)는 Ubuntu에 들어 있음. 사용자 쪽 GPU 실행 환경만 깔면 됨
+- Ubuntu 24.04 기본 저장소 판(23.43)은 새 GPU(Arrow Lake 8086:7dd1)를 못 잡음. Intel 저장소 판(26.44)으로 깜
+
+```bash
+sudo add-apt-repository -y ppa:kobuk-team/intel-graphics
+sudo apt-get update
+sudo apt-get install intel-opencl-icd libze-intel-gpu1 libze1 clinfo
+```
+
+- 확인: `clinfo -l`에 Intel(R) Graphics, `python3 -c "import openvino as ov; print(ov.Core().available_devices)"`에 `GPU`
+- 켜기: 묶음 실행 `vision_device:=intel:gpu`
+- 12/30 새 IPC(Core Ultra 5 225H) 실측, 실제 사진 5장 × 40번: 한 장 추론 CPU 20.8·23.5ms → GPU 11.7·13.9ms(epoch22·COCO), 추론 프로세스 CPU 782·726% → 99%. 결과는 점수 차 0.05 안(기준선 근처 낮은 점수 1개만 빠짐). 사람·AMR이 나오는 장면 비교는 안 함
+
 ### 2. 상태 안내·음성
 
 ```bash

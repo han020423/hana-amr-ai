@@ -26,10 +26,11 @@ ros2 launch amr_ai_bringup amr02_ai.launch.py
 ```bash
 ros2 launch amr_ai_bringup amr02_ai.launch.py camera:=driving domain:=31 \
   vision_ws:=~/amr_vision_int8_wbf_rag_ws vlm_dir:=~/hana-amr-ai/vlm voice_ws:=~/ai_status_voice_ws \
-  ipc_addr:=192.168.0.63 acs:=mock tts:=false
+  ipc_addr:=192.168.0.63 acs:=mock tts:=false vision_device:=intel:gpu
 ```
 
 - 주행 카메라 토픽(도메인 31)을 다리 노드가 받아 `/ai/camera/*`로 냄
+- `vision_device:=intel:gpu`: 객체탐지를 내장 GPU로. GPU 실행 환경이 깔려 있어야 함([install.md](install.md) "객체탐지 GPU")
 - 보정값 파일 `~/.config/amr_camera_bridge/camera_calibration.json` 필요([install.md](install.md))
 - 이 명령으로 생기는 문제: [known_issues.md](known_issues.md) "새 IPC(.63)"
 
@@ -41,6 +42,7 @@ ros2 launch amr_ai_bringup amr02_ai.launch.py camera:=driving domain:=31 \
 | `domain` | 61 | ROS 도메인. 다리 노드·객체탐지·VLM·상태 안내·녹화가 같이 씀 |
 | `camera_rotate_deg` | 0 | `camera:=driving`일 때 다리 노드 회전(0/180) |
 | `calibration_file` | (비움) | `camera:=driving` 보정값 파일. 비우면 `~/.config/amr_camera_bridge/camera_calibration.json` |
+| `vision_device` | intel:cpu | 객체탐지 추론 장치. intel:cpu / intel:gpu(내장 GPU) / intel:gpu.N / intel:npu. 두 YOLO 모델이 같이 감 |
 | `acs` | mock | mock = 가짜 ACS(127.0.0.1:18080) / real = 실제 ACS / off |
 | `acs_url` | (비움) | `acs:=real` 주소. 비우면 개발 ACS 주소(코드 기본값) |
 | `acs_token_file` | (비움) | 키 파일 경로. 비우면 `~/.config/vlm/acs_token`이 있으면 그것 |
