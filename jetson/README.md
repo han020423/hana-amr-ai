@@ -113,7 +113,7 @@ ros2 launch vlm_bridge jetson.launch.py situation_enable:=true llm_enable:=true 
 |---|---|---|
 | IPC 주소 | launch `peer:=` 또는 `vlm/config/ipc_vlm.json` `network.jetson_peer` | 설정 파일 값 192.168.0.10. 실제 IPC는 .250(AMR-02), .63(새 IPC) |
 | ROS 도메인 | launch `domain_id:=` 또는 `network.domain_id` | 61. AMR-01 31 |
-| 멈춤 질문 | launch `block_prompt:=`(scene/stop_fact/stop_fact2) 또는 `jetson.situation_block_prompt` | stop_fact |
+| 멈춤 질문 | launch `block_prompt:=`(scene/stop_fact/stop_fact2) 또는 `jetson.situation_block_prompt` | scene (12/29 결정: 멈춤 때도 평소 질문) |
 | LLM 모델·엔진 | launch `llm_model:=`, `llm_engines:=` | `~/amr_status_llm/...` |
 | 4B 끄기 / LLM 끄기 | `situation_enable:=false`, `llm_enable:=false` | jetson.launch 기본은 둘 다 끔, `run.sh`는 둘 다 켬 |
 
