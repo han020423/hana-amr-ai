@@ -2,7 +2,7 @@
 
 AMR 토픽을 받아 세 가지 문장을 낸다. 엔진은 개발 PC 가상 시험 v6(태그 `voice-v6-20261201`)에 v8 문장 품질 고침(사실 글 표현·지시문, `RESULT_20261202_v8.md`)을 더한 것이다. 사실 정리·말할 순간·틀 문장은 v6·v8 그대로다.
 
-**12/07 바뀐 점(v23 B′ 반영, `experiments/voice_status/RESULT_20261207_v23_options.md`)**
+**12/07 바뀐 점(v23_bprime 반영, `experiments/voice_status/RESULT_20261207_v23_options.md`)**
 - 관제·주변 문장 만들기: 기본 판이 `v23_bprime`이다.
   - 주변과 관제를 따로 부른다(나눠 부르기). 문장만 출력한다.
   - 관제 사실 글을 짧은 영어 문장으로 바꿔 넘긴다(④). 정지 문장은 "It started again after a 6 s stop for a person ahead; that stop began 11 s ago."
@@ -14,8 +14,8 @@ AMR 토픽을 받아 세 가지 문장을 낸다. 엔진은 개발 PC 가상 시
 - AI 입력: `/amr/vision/detections`(YOLO 종류·등록 이름)만 받는다. VLM 설명(`/vlm_live/situation`)은 기본으로 구독하지 않는다(`inputs.vlm: true`로 켬).
 - 판 바꾸기: `llm.prompt_version`으로 고른다(아래 표). 젯슨 LLM은 1.7B INT4 AWQ(`--context-cache`)를 기본으로 한다.
 
-**12/07 리허설 뒤 고침 3가지(결과 `experiments/voice_status/RESULT_20261207_v23_opts.md`)**
-- 0.27.0(12/09, 구조 변경 A): LLM 연결을 TCP 서버에서 ROS 2 액션으로 바꿨다.
+**12/07 테스트 뒤 고침 3가지(결과 `experiments/voice_status/RESULT_20261207_v23_opts.md`)**
+- 0.27.0(12/09, LLM 연결 ROS 2 액션 전환): LLM 연결을 TCP 서버에서 ROS 2 액션으로 바꿨다.
   - 액션 정의는 새 패키지 `ros_ws/src/amr_llm_msgs`(GenerateText)이고, 젯슨 노드는 VLM 저장소 `scripts/jetson_llm.py`(jetson.launch `llm_enable:=true`, 브랜치 llm-action-20261209)다.
   - 노드 쪽은 `llm.backend: ros_action`(실제 AMR 설정 기본)이며 지시문으로 우선순위를 붙인다(주변 0 > 관제 1 > 요약 2).
   - 상태가 바뀌어 필요 없어진 관제 요청은 취소한다. 젯슨에서 대기 중이면 바로 빠지고, 생성 중이면 끝까지 만든 뒤 버린다(Edge-LLM 생성은 중간에 못 끊음).
@@ -37,7 +37,7 @@ AMR 토픽을 받아 세 가지 문장을 낸다. 엔진은 개발 PC 가상 시
 | 1 관제 요청 줄이기 | `llm.people_debounce: true`, `llm.min_interval_s: 5.0` | 사람 수는 2초 넘게 유지돼야 바뀐 것으로, 거리는 1m 경계를 넘을 때만 바꾼다. 큰 상태(주행·정지 이유·장애물·배터리 단계·고장·리프트·경로 실패·복구)가 같으면 관제 LLM 요청 사이를 5초 띄운다(그 사이는 틀 문장). 큰 상태가 바뀌거나 주변 안내를 기다리면 바로 부른다. |
 | 2 AI 노드 오류 따로 | `inputs.ai_rosout_separate: true` | `/rosout` ERROR 중 AI 노드(`amr_vision`, `ipc_vlm`, `event_translator`, `jetson_*`, `vlm_*`, `camera*`)는 로봇 사건(사실 글 Event)에서 뺀다. 대신 관제 상태 JSON에 `ai_delay {"state": "AI processing delay"|"ok", "errors_30s", "last"}`를 붙인다(바뀌면 상태를 다시 냄). |
 | 3 주변 안내를 줄 맨 앞에 | `llm.voice_first: true` | 주변 안내가 생기면 다음 관제 요청에 묶지 않고 주변 호출만 따로 LLM 일꾼 줄 맨 앞(우선 0)에 넣는다. 대기 중인 관제·요약보다 먼저 돌고, 이미 돌고 있는 호출은 끊지 않는다(그 기다린 시간은 기록 `llm` 항목 `kind: voice`의 `wait_running_ms`). |
-| (나중 후보, 12/07 시험 안 함) 주변 안내 미리 만들기 | `llm.voice_prebuilt: true`(`llm.voice_seeds`) | 노드 시작 때 출발·도착·리프트 올림/내림·사람/키오스크/장애물 정지 문장을 LLM(B′ 주변 지시문)으로 7개 만들어 두고(약 7초), 그 순간에 LLM을 기다리지 않고 바로 낸다(지금 사실로 주변 검사 통과할 때). 없는 조합(다른 등록 이름·뒤쪽 장애물 등)은 예전처럼 LLM을 부르고, 검사를 통과한 숫자 없는 답은 저장해 다음부터 쓴다. 비상정지·모터 오류·후진은 원래 틀 문장이라 바로 나간다. |
+| (나중 후보, 12/07 시험 안 함) 주변 안내 미리 만들기 | `llm.voice_prebuilt: true`(`llm.voice_seeds`) | 노드 시작 때 출발·도착·리프트 올림/내림·사람/키오스크/장애물 정지 문장을 LLM(v23_bprime 주변 지시문)으로 7개 만들어 두고(약 7초), 그 순간에 LLM을 기다리지 않고 바로 낸다(지금 사실로 주변 검사 통과할 때). 없는 조합(다른 등록 이름·뒤쪽 장애물 등)은 예전처럼 LLM을 부르고, 검사를 통과한 숫자 없는 답은 저장해 다음부터 쓴다. 비상정지·모터 오류·후진은 원래 틀 문장이라 바로 나간다. |
 
 | `llm.prompt_version` | 내용 | 새 표본 나간 관제 틀린 말 | 결과 문서 |
 |---|---|---|---|
@@ -189,7 +189,7 @@ cd ~/Desktop/llm_c30/sv_ws && bash run_check.sh out/live2 R1 A --mode realtime -
 ```
 - 확인 (2), R1 운행 400초 실제 시간
   - 받은 메시지 13만 개, 출력 토픽 4개 모두 나왔다(상태 79, 주변 4, 요약 1).
-  - LLM 요청 39개가 모두 v23 B′ LLM 문장으로 나갔다(검사 탈락 0).
+  - LLM 요청 39개가 모두 v23_bprime LLM 문장으로 나갔다(검사 탈락 0).
   - LLM 시간은 중앙 0.59초, 90% 1.08초, 최대 1.33초였다. 판단 간격은 최대 0.11초였다.
 - 확인 (3), 95초쯤 LLM 서버를 끔
   - 다음 요청부터 관제·주변·요약이 모두 틀 문장으로 바뀌었다(`why` = 연결 끊김/거부).

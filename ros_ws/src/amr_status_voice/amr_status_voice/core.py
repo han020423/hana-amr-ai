@@ -1,6 +1,6 @@
-"""v6 엔진(+ v8 문장 품질 고침 + v23 B′ 지시문·검사)을 노드에서 쓰는 부분(ROS 없이도 돈다).
+"""v6 엔진(+ v8 문장 품질 고침 + v23_bprime 지시문·검사)을 노드에서 쓰는 부분(ROS 없이도 돈다).
 
-12/07 v23 B′ 반영: 관제·주변 문장은 writer23.Writer23(판 prompt_version, 기본 v23_bprime), 요약은 check23.summary_write
+12/07 v23_bprime 반영: 관제·주변 문장은 writer23.Writer23(판 prompt_version, 기본 v23_bprime), 요약은 check23.summary_write
 (배터리 줄 없으면 배터리 말하지 않기 + 배터리 없는 예시). prompt_version=v8이면 예전 Writer8·summary4 그대로.
 
 - engine_v6/: experiments/voice_status의 v6 엔진 파일 복사본(tools/sync_engine.py). 고치지 않는다.
@@ -32,7 +32,7 @@ import inputs6  # noqa: E402
 import summary4 as SM  # noqa: E402
 import writer4 as W  # noqa: E402
 sys.path.insert(0, os.path.join(ENGINE_DIR, 'v23'))
-import prompts23 as P23  # noqa: E402  (v23 B′: 사실 글 문장형·예시 고르기·나눠 부르기, prompts12~22 위)
+import prompts23 as P23  # noqa: E402  (v23_bprime: 사실 글 문장형·예시 고르기·나눠 부르기, prompts12~22 위)
 import check23 as C23  # noqa: E402  (관제·주변 검사 + 전→동안 검사 + 요약 v23)
 
 SM_WRITE_V8 = SM.write  # prompt_version=v8일 때 요약
@@ -375,19 +375,19 @@ def set_summary(version='v23_bprime', no_battery_example=True):
         SM.write = lambda llm, lines, kind, n_stops: C23.summary_write(llm, lines, kind, n_stops, no_battery_example)
 
 
-# ---- 12/07 리허설 뒤 고침 3가지(각각 설정으로 켬, 기본 끔) ----
+# ---- 12/07 테스트 뒤 고침 3가지(각각 설정으로 켬, 기본 끔) ----
 # 1 people_debounce·min_interval_s: 관제 LLM 요청 줄이기. 사람 수는 2초 넘게 유지돼야 바뀐 것으로, 거리는 1m 경계를 넘을 때만 바꿈.
 #   같은 '큰 상태'(주행·정지 이유·장애물·배터리 단계·고장·리프트·경로 실패·복구)면 관제 LLM 요청 사이 최소 간격.
 # 2 ai_rosout_separate: AI 노드(/rosout 이름이 AI_NODES로 시작)의 ERROR는 로봇 사건에서 빼고 'AI 처리 지연' 상태로만 셈(상태 JSON ai_delay).
 # 3 voice_first: 주변 안내를 LLM 요청 줄 맨 앞에. 안내가 생기면 다음 관제 요청에 묶지 않고 주변 호출만 따로 우선 0으로 일꾼에 넣는다
 #   (대기 중인 관제·요약보다 먼저, 이미 돌고 있는 호출은 끊지 않음 — 그 기다린 시간을 llm_log 'wait_running_ms'로 남김).
 # 12/08 restart_after_stop: 정지 안내가 기다리는 중에 온 출발 안내를 버리지 않고 그 뒤에 세워, 말할 차례에 아직 주행 중이면 낸다
-#   (리허설 기록 오프라인: 빠진 "다시 출발" 14건 모두 살아남, 정지 안내 뒤 4.9~6.8초, 30분당 안내 +1.5~7).
+#   (테스트 기록 오프라인: 빠진 "다시 출발" 14건 모두 살아남, 정지 안내 뒤 4.9~6.8초, 30분당 안내 +1.5~7).
 # (나중 후보, 이번 시험에서 안 씀) voice_prebuilt: 시작 때 주변 안내 종류별 문장을 LLM으로 미리 만들어 두고 바로 냄.
 AI_NODES = ('amr_vision', 'ipc_vlm', 'event_translator', 'jetson_vlm', 'jetson_objects', 'jetson_situation', 'vlm_', 'camera')
 MAJOR_IDX = (0, 1, 2, 3, 4, 5, 12, 14)  # engine4.state_key: drive, reason, obstacle, battery, anomalies, lift, path_fail, recovery
 PEOPLE_DEBOUNCE_S, PEOPLE_NEAR_M = 2.0, 1.0
-# 12/16 AMR-02 ACS 조그 녹화 뒤 고침(엔진 설정으로 켬, 없으면 예전 그대로):
+# 12/16 AMR-02 ACS 원격 조작 녹화 뒤 고침(엔진 설정으로 켬, 없으면 예전 그대로):
 # voice.reverse_backup: /amr/acs_drive_command가 reverse 계열이면 출발 안내 대신 후진 안내(backup), 주행 중 후진으로 바뀌어도 후진 안내.
 # status.same_state_hold_s: 같은 상태(state_key)에서 틀 문장이 숫자만 바뀌면 이 초가 지나기 전에는 새 문장으로 내지 않음.
 TEMPLATE_MODES = ('template', 'template_fallback')
@@ -399,7 +399,7 @@ VOICE_DIR = {'start': 'forward', 'backup': 'reverse', 'rotate': 'pivot'}  # 12/1
 
 
 def _pivot(cmd):
-    return cmd in ('left', 'right')  # 12/18 B: 조그 제자리 회전 키(대각선 forward_left 등은 출발)
+    return cmd in ('left', 'right')  # 12/18 B: 원격 조작 제자리 회전 키(대각선 forward_left 등은 출발)
 _NUM = re.compile(r'\d+(?:\.\d+)?')
 
 
@@ -719,7 +719,7 @@ class LiveEngine(engine8.Engine):
         if p is not None and vc.get('start_after_turn') and f.get('move_dir') == 'forward' and p.get('move_dir') in ('pivot', 'reverse')                 and f['drive'] in ('moving', 'rotating') and not {'start', 'backup', 'rotate'} & set(out):
             out.append('start')  # 12/18 2): 회전·후진 뒤 멈춘 틈이 짧아도(바퀴 0 1초 전) 새로 앞으로 가면 출발 안내
         if p is not None and vc.get('pivot_rotate') and _pivot(f.get('drive_cmd')) and 'rotate' not in out:
-            # 12/18 B: 조그 제자리 회전 키 → 출발 대신 회전 안내(주행 중 회전 키로 바뀌어도)
+            # 12/18 B: 원격 조작 제자리 회전 키 → 출발 대신 회전 안내(주행 중 회전 키로 바뀌어도)
             if 'start' in out:
                 out[out.index('start')] = 'rotate'
             elif not _pivot(p.get('drive_cmd')) and f['drive'] in ('moving', 'rotating'):
@@ -1221,7 +1221,7 @@ class LiveEngine(engine8.Engine):
         return super()._fresh(st, f)
 
     def _cancel_stale_control(self):
-        """12/09(구조 변경 A, backend ros_action): 관제만 만드는 요청이 도는 중에 상태가 바뀌면 그 요청을 취소한다
+        """12/09(LLM 연결 ROS 2 액션 전환, backend ros_action): 관제만 만드는 요청이 도는 중에 상태가 바뀌면 그 요청을 취소한다
         (답이 와도 어차피 버림: engine4._finish 'discarded_state_changed'). 주변 안내가 묶인 요청은 취소하지 않는다."""
         job, m = self.job, self.model
         if not job or job.get('purpose') or job.get('cancel_sent') or not hasattr(m, 'cancel_control') or self.f is None:

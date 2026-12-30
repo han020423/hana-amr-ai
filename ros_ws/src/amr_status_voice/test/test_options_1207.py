@@ -1,4 +1,4 @@
-"""12/07 리허설 뒤 고침 3가지(사람 디바운스·최소 간격 / AI 노드 rosout 따로 / 주변 안내 미리 만들기) 단위 시험. ROS 필요 없음."""
+"""12/07 테스트 뒤 고침 3가지(사람 디바운스·최소 간격 / AI 노드 rosout 따로 / 주변 안내 미리 만들기) 단위 시험. ROS 필요 없음."""
 import os
 import sys
 
@@ -133,7 +133,7 @@ def test_restart_after_stop():
 
 
 def test_cancel_stale_control():
-    """12/09 구조 변경 A: 관제만 만드는 요청이 도는 중 상태가 바뀌면 모델의 cancel_control을 한 번 부른다(주변 묶인 요청은 안 함)."""
+    """12/09 LLM 연결 ROS 2 액션 전환: 관제만 만드는 요청이 도는 중 상태가 바뀌면 모델의 cancel_control을 한 번 부른다(주변 묶인 요청은 안 함)."""
     class M(FakeLLM):
         def __init__(self):
             super().__init__()
@@ -170,7 +170,7 @@ def test_ros_action_kind_of():
 
 
 def test_stop_signal_immediate():
-    """12/09: 감속정지 신호가 True면 바퀴 0 1초 확인 없이 그 tick에 정지. 리허설 시나리오 앞 120초(사람 정지 67.8초)를 켬·끔으로."""
+    """12/09: 감속정지 신호가 True면 바퀴 0 1초 확인 없이 그 tick에 정지. 테스트 시나리오 앞 120초(사람 정지 67.8초)를 켬·끔으로."""
     exp = os.path.join(HERE, '..', '..', '..', '..', 'experiments', 'voice_status')
     if not os.path.exists(os.path.join(exp, 'v23', 'scen_rehearsal.py')):
         import pytest

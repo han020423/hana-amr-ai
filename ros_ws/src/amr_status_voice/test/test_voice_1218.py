@@ -1,5 +1,5 @@
 """12/18 상태 안내 수정 A~F 시험(가짜 입력, ROS 필요 없음). 녹화 재생 비교는 experiments/voice_status/RESULT_20261218_voice_af.md.
-A 정지 신호 풀림 리셋(E↔D 바뀜, 풀린 뒤 새 키) · B 조그 제자리 회전 안내 · C 말할 차례에 아직 움직일 때만 · D map_에서 /diagnostics·transition_event 받음
+A 정지 신호 풀림 리셋(E↔D 바뀜, 풀린 뒤 새 키) · B 원격 조작 제자리 회전 안내 · C 말할 차례에 아직 움직일 때만 · D map_에서 /diagnostics·transition_event 받음
 E 자율주행 회전 안내는 한 번 주행에 첫 회전만 · F ACS 출발 수락은 관제에만
 """
 import os

@@ -159,7 +159,7 @@ class ServerLLM:
 
 
 class RosActionLLM:
-    """12/09 구조 변경 A: 젯슨 LLM 노드(VLM 저장소 scripts/jetson_llm.py, jetson.launch llm_enable:=true)에 ROS 2 액션
+    """12/09 LLM 연결 ROS 2 액션 전환: 젯슨 LLM 노드(VLM 저장소 scripts/jetson_llm.py, jetson.launch llm_enable:=true)에 ROS 2 액션
     amr_llm_msgs/action/GenerateText로 요청한다. 지시문 종류로 우선순위를 붙인다(주변 0 > 관제 1 > 요약 2).
     cancel_control(): 돌고 있는 관제 요청을 취소한다(상태가 바뀌어 필요 없어졌을 때. 젯슨에서 대기 중이면 바로 빠지고,
     생성 중이면 젯슨이 끝까지 만든 뒤 버린다 — Edge-LLM 생성은 중간에 못 끊음)."""
@@ -190,7 +190,7 @@ class RosActionLLM:
         while not self._stop.is_set():
             try:
                 self.ex.spin_once(timeout_sec=0.05)
-            except Exception:  # 노드 끌 때(Ctrl+C로 ROS 문맥이 먼저 닫힘) 조용히 끝냄(12/09 리허설에서 본 종료 때 Traceback)
+            except Exception:  # 노드 끌 때(Ctrl+C로 ROS 문맥이 먼저 닫힘) 조용히 끝냄(12/09 테스트에서 본 종료 때 Traceback)
                 if not rclpy.ok():
                     return
                 raise
@@ -295,7 +295,7 @@ def make(backend, model_path='', worker_cmd='', log=print, server=''):
         return ServerLLM(server or '127.0.0.1:39511', log, lazy=True)
     if backend == 'jetson_edge_llm':
         return ServerLLM(server if server and not server.startswith('127.0.0.1') else '192.168.0.26:39511', log, lazy=True)
-    if backend == 'ros_action':  # 12/09 구조 변경 A: 젯슨 LLM 노드에 ROS 2 액션으로(server에 액션 이름, 비우면 /amr/llm/generate_text)
+    if backend == 'ros_action':  # 12/09 LLM 연결 ROS 2 액션 전환: 젯슨 LLM 노드에 ROS 2 액션으로(server에 액션 이름, 비우면 /amr/llm/generate_text)
         return RosActionLLM(server if server and server.startswith('/') else '/amr/llm/generate_text', log)
     if backend in ('openvino',):
         log(f'LLM 백엔드 {backend}는 아직 연결하지 않았습니다. 틀 문장만 냅니다.')

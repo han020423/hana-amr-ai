@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""상태 안내 LLM 노드(12/09, 구조 변경 A). IPC 상태 안내 노드(amr_status_voice, backend ros_action)의 문장 만들기 요청을
+"""상태 안내 LLM 노드(12/09, LLM 연결 ROS 2 액션 전환). IPC 상태 안내 노드(amr_status_voice, backend ros_action)의 문장 만들기 요청을
 ROS 2 액션(amr_llm_msgs/action/GenerateText)으로 받아 젯슨 Edge-LLM(Qwen3-1.7B INT4, --context-cache)으로 답한다.
 
 jetson_situation.py와 같은 구조: 시스템 Python은 ROS만, 자식 프로세스(--worker)는 VLM 가상환경(설정 jetson.python)에서 모델만.

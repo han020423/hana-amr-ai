@@ -5,7 +5,7 @@
 - 켜는 법: 엔진 설정 `map_profile=true`(yaml `engine_overrides`)와 yaml의 `topics.disable`·`qos.overrides`
   - 켜는 곳: `status_voice_amr02.yaml`, `status_voice_amr01.yaml`(리프트형)
   - 설정이 없으면 예전과 똑같다.
-- AMR-02 조그 규칙(제어 정지 신호, 움직인 방향)과 같이 켜도 된다. 조그 녹화 재생 결과가 바뀌지 않음을 확인했다.
+- AMR-02 원격 조작 규칙(제어 정지 신호, 움직인 방향)과 같이 켜도 된다. 원격 조작 녹화 재생 결과가 바뀌지 않음을 확인했다.
 
 ## 받는 토픽 분류
 종류: stream = 계속 옴(3초 넘게 안 오면 모름), latched = 바뀔 때만 옴(마지막 값 유지), event = 사건(온 것만).

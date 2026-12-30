@@ -102,7 +102,7 @@ def test_tts_speaking_signal_paces_repeat():
 
 
 def test_f_short_nudge_same_stop():
-    """2초(voice.obstacle_release_s, 바퀴 0 확인 1초 포함) 안 짧게 움직였다가 다시 막힘(조그로 밀어 봄) → 같은 정지, 같은 글 반복(새 첫 문장 없음)."""
+    """2초(voice.obstacle_release_s, 바퀴 0 확인 1초 포함) 안 짧게 움직였다가 다시 막힘(원격 조작으로 밀어 봄) → 같은 정지, 같은 글 반복(새 첫 문장 없음)."""
     e = J.run(scen(go=[(15, 15.3)]), 35, ov=[])
     v = obs(e)
     assert len({x['hold'] for x in v}) == 1 and [x.get('repeat') for x in v].count(None) == 1 and len(v) >= 4, [(x['t'], x.get('repeat')) for x in v]

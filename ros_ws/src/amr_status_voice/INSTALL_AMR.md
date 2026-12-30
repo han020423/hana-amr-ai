@@ -1,9 +1,9 @@
-# 상태 안내(amr_status_voice 0.28.0, 구조 변경 A + 한국어 12/14) 실제 AMR 설치 안내 — IPC + 젯슨 (12/09, 12/15 보완)
+# 상태 안내(amr_status_voice 0.28.0, LLM 연결 ROS 2 액션 전환 + 한국어 12/14) 실제 AMR 설치 안내 — IPC + 젯슨 (12/09, 12/15 보완)
 
-> 12/15 보완: 저장소·번역 모델 받기(1절), 번역 켜기(2-1), **제어가 Cyclone + loopback 전용인 IPC(AMR-02)에서의 통신 설정 G안(2-2)**,
+> 12/15 보완: 저장소·번역 모델 받기(1절), 번역 켜기(2-1), **제어가 Cyclone + loopback 전용인 IPC(AMR-02)에서의 제어 토픽도 받는 통신 설정(2-2)**,
 > 젯슨 명령 source 줄·peer(3절), ros2 데몬(4절), AI 환경 파일 경로가 장비마다 다름(1·4절). 노트북 이식 테스트(12/15 오전)에서 빠졌던 점들이다.
 
-새로 생기는 것: IPC `~/amr_status_voice_ws`(노드 + 액션 정의 amr_llm_msgs)·`~/amr_status_voice`(설정·로그). 젯슨은 VLM 저장소 launch 옵션 `llm_enable:=true`로 LLM 노드(jetson_llm.py)를 켠다(구조 변경 A, 0.26.1 TCP 방식은 태그 voice-v0.26.1-20261209로 되돌림).
+새로 생기는 것: IPC `~/amr_status_voice_ws`(노드 + 액션 정의 amr_llm_msgs)·`~/amr_status_voice`(설정·로그). 젯슨은 VLM 저장소 launch 옵션 `llm_enable:=true`로 LLM 노드(jetson_llm.py)를 켠다(LLM 연결 ROS 2 액션 전환, 0.26.1 TCP 방식은 태그 voice-v0.26.1-20261209로 되돌림).
 실제 AMR 제어 코드·VLM 저장소·jetson.launch는 고치지 않는다.
 **안전**: 노드는 받기만 하고 자기 출력 토픽 5개(`/amr/voice/text`, `/amr/voice/text_plain`, `/amr/voice/text_plain_ko`, `/amr/status/text`, `/amr/status/summary`)만 발행한다. 제어 토픽 발행·서비스·액션 호출은 없다(코드 확인 시험 `test/test_safety.py`).
 
@@ -30,7 +30,7 @@ cd ~/amr_status_voice_ws && source /opt/ros/jazzy/setup.bash && colcon build
 mkdir -p ~/amr_status_voice/logs && cp ~/amr_status_voice_ws/install/amr_status_voice/share/amr_status_voice/config/status_voice_amr.yaml ~/amr_status_voice/
 ```
 - 기체 종류는 켤 때 launch 인자로 준다: 리프트형(HA-AMR-001) `lift_present:=true`, 컨베이어형(HA-AMR-002) `lift_present:=false`.
-- 젯슨 LLM은 ROS 2 액션(기본)이라 yaml에 주소를 적지 않는다. 노드가 젯슨과 같은 Fast DDS로 통하면 된다: 제어도 Fast DDS(또는 AI 환경으로 제어 토픽이 보임)면 `<ipc_env>`, 제어가 Cyclone + loopback 전용이면 2-2 G안.
+- 젯슨 LLM은 ROS 2 액션(기본)이라 yaml에 주소를 적지 않는다. 노드가 젯슨과 같은 Fast DDS로 통하면 된다: 제어도 Fast DDS(또는 AI 환경으로 제어 토픽이 보임)면 `<ipc_env>`, 제어가 Cyclone + loopback 전용이면 2-2의 제어 토픽도 받는 통신 설정.
 - 토픽 이름·타입이 다르면 `~/amr_status_voice/status_voice_amr.yaml`의 `topics.remap`·`topics.types`를 고친다. 배터리·리프트 토픽은 가칭이다.
 
 ### 2-1. 한국어 번역 켜기(선택)
@@ -44,7 +44,7 @@ mkdir -p ~/amr_status_voice/models && cp -r <저장소>/models/quickmt_en_ko_voi
 AMR-02 제어는 Cyclone DDS, domain 61, loopback(`lo`)만 쓴다. 이때
 - 노드를 Cyclone으로 두면 제어 토픽은 받지만 젯슨 LLM(Fast DDS) 액션을 부르지 못한다(RMW가 다르면 서비스·액션이 안 통함, 12/15 IPC 확인).
 - AI 기존 Fast DDS 설정(`<ipc_env>`)으로는 젯슨은 보이지만 IPC 안의 Cyclone 제어 참가자를 못 찾는다(Fast DDS가 이더넷 주소만 알려 lo만 쓰는 Cyclone이 답하지 못함).
-- 그래서 **노드만** 아래 Fast DDS 설정(G안)으로 켠다: UDP만(SHM 안 씀), 자기 주소로 127.0.0.1과 IPC 이더넷 주소를 **둘 다** 알리고, 처음 찾을 곳은 127.0.0.1 참가자 인덱스 0~95(제어 Cyclone `MaxAutoParticipantIndex` 95와 같은 범위)와 젯슨.
+- 그래서 **노드만** 아래 Fast DDS 설정(제어 토픽도 받는 통신 설정)으로 켠다: UDP만(SHM 안 씀), 자기 주소로 127.0.0.1과 IPC 이더넷 주소를 **둘 다** 알리고, 처음 찾을 곳은 127.0.0.1 참가자 인덱스 0~95(제어 Cyclone `MaxAutoParticipantIndex` 95와 같은 범위)와 젯슨.
   12/15 IPC 실측(시험 전용 토픽 150초): Cyclone 발행 → 수신 10Hz·빠짐 0·지연 1~2ms·첫 수신 1.1초, 같은 프로세스에서 젯슨 LLM 3건 모두 약 0.7초. 제어·VLM 설정은 바꾸지 않는다.
 
 **AMR-02는 제어 저장소 `hana-amr-conveyor` 브랜치 `feature/ai-status-voice`의 `ai_status_voice/`(이 노드 실행 사본)를 쓰면 된다.** 그 launch가 이 설정 파일을 켤 때 만든다:
@@ -103,7 +103,7 @@ source <ipc_env> && source ~/amr_status_voice_ws/install/setup.bash && ros2 run 
 - 받은 녹화(rosbag)도 점검할 수 있다: `... preflight --config <yaml> --bag <rosbag 폴더>`.
 - 노드를 켜기 전에 돌린다. LLM 확인(`--llm 주소:포트`)은 예전 TCP 방식(jetson_edge_llm)일 때만 한다. ROS 액션 방식은 `ros2 action list -t | grep generate_text`로 `/amr/llm/generate_text [amr_llm_msgs/action/GenerateText]`가 보이면 된다.
 - `ros2 action list`·`ros2 topic list`가 멈추면 ros2 데몬이 안 떠 있는 것이다: `ros2 daemon start` 뒤 다시 한다(12/15 노트북).
-- 2-2 G안을 쓰는 IPC는 preflight도 `<ipc_env>` 대신 2-2의 환경 변수로 돌린다(제어 토픽이 보여야 함).
+- 2-2 설정을 쓰는 IPC는 preflight도 `<ipc_env>` 대신 2-2의 환경 변수로 돌린다(제어 토픽이 보여야 함).
 - preflight는 노드 출력 토픽을 4개만 본다(한국어 `/amr/voice/text_plain_ko`는 보지 않음 — 켠 뒤 5절 출력 보기로 확인).
 
 ## 5. 노드 켜기·확인·끄기(주행 중에도 됨) — 표준: ros2 launch
@@ -142,7 +142,7 @@ sudo cp ~/amr_status_voice_ws/install/amr_status_voice/share/amr_status_voice/sy
 - 정지 신호 바로 쓰기(`drive.stop_signal_immediate: true`, 기본, 0.27.0): 제어의 비상정지·감속정지 신호(`/amr/safety/emergency_stopped`·`deceleration_stopped`)가 True면 바퀴 0 1초 확인 없이 정지로 본다.
   - 오프라인 5개 시나리오에서 사람·장애물 정지 안내가 31건 모두 1.0초 당겨졌고, 신호가 False인데 정지로 본 경우는 0이었다.
   - **실제 AMR에서 두 신호가 "속도 0으로 완전히 멈췄을 때만 True"인지는 rosbag·실제 IPC로 확인해야 한다(11/27 제어 답 기준).** 아니면 false로 끈다.
-- 기본 설정(0.26.0): B′ 지시문, 고침1 사람 디바운스·관제 5초 간격, 고침2 AI 노드 오류 따로(`ai_delay`), 고침3 주변 안내 먼저, "다시 출발" 안내, VLM 설명 끔, 미리 만들기 끔.
+- 기본 설정(0.26.0): v23_bprime 지시문, 고침1 사람 디바운스·관제 5초 간격, 고침2 AI 노드 오류 따로(`ai_delay`), 고침3 주변 안내 먼저, "다시 출발" 안내, VLM 설명 끔, 미리 만들기 끔.
 - LLM 서버가 끊기면 노드는 틀 문장으로 계속 내고, 서버가 다시 뜨면 다음 요청부터 자동으로 LLM으로 돌아온다(12/08 확인). 서버는 요청 없이 30초가 지난 연결과 사라진 연결을 스스로 정리한다.
-- 측정: 12/07~08 리허설(노트북 IPC 역할) `experiments/voice_status/RESULT_20261207_v23_opts.md`, 모델 성능 `experiments/voice_status/results/model_doc_20261208/`.
+- 측정: 12/07~08 테스트(노트북 IPC 역할) `experiments/voice_status/RESULT_20261207_v23_opts.md`, 모델 성능 `experiments/voice_status/results/model_doc_20261208/`.
 - 제어 쪽 전달: `CONTROL_HANDOFF.md`.

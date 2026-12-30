@@ -54,10 +54,10 @@ class StatusVoiceNode(Node):
         P('llm.sync', False)  # 시험용: 오프라인처럼 LLM을 기다림
         P('llm.prompt_version', 'v23_bprime')  # v23_bprime | v22_a | v15b | v8 (writer23.py 표)
         P('llm.ago_check', True)  # "N s ago"를 정지 길이로 쓰면 틀 문장(v23 노드 반영 때 더한 검사)
-        P('llm.summary_no_battery_example', True)  # 요약에 배터리 줄 없는 예시(v23 B′)
+        P('llm.summary_no_battery_example', True)  # 요약에 배터리 줄 없는 예시(v23_bprime)
         P('llm.public_reuse', 64)  # 주변 안내 같은 입력 재사용 개수(0이면 끔)
         P('inputs.vlm', False)  # /vlm_live/situation(VLM 설명) 받기. 기본 끔(12/04 사용자 결정: AI 입력은 /amr/vision/detections만)
-        # 12/07 리허설 뒤 고침(core.py 머리말). 12/08 사용자 결정으로 1·2·3 기본 켬, 미리 만들기는 끔
+        # 12/07 테스트 뒤 고침(core.py 머리말). 12/08 사용자 결정으로 1·2·3 기본 켬, 미리 만들기는 끔
         P('llm.people_debounce', True)  # 1(12/08 기본 켬) 사람 수 2초 유지·거리 1m 경계만
         P('llm.min_interval_s', 5.0)  # 1 같은 큰 상태면 관제 LLM 요청 최소 간격(0이면 끔, 12/08 기본 5)
         P('inputs.ai_rosout_separate', True)  # 2(12/08 기본 켬) AI 노드 /rosout ERROR는 로봇 사건에서 빼고 상태 JSON ai_delay로만
@@ -341,7 +341,7 @@ class StatusVoiceNode(Node):
         self.get_logger().info(f'기록 저장: {p} (상태 {len(e.status_log)}, 안내 {len(e.voice_log)}, 요약 {len(e.summaries)})')
 
     def destroy_node(self):
-        if self.mode != 'lockstep':  # timer 모드: dump_path가 있으면 끝날 때 기록 저장(현장·리허설 기록용, 기본은 꺼짐)
+        if self.mode != 'lockstep':  # timer 모드: dump_path가 있으면 끝날 때 기록 저장(현장·테스트 기록용, 기본은 꺼짐)
             self._dump()
         self.eng.close()
         if self.model is not None and hasattr(self.model, 'close'):

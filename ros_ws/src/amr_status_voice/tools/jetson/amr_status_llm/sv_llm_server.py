@@ -7,7 +7,7 @@
   들어옴: {"system", "user", "max_tokens", "shots": [[u, a], ...]}
   나감:   시작 때 {"ready": true, "name"}, 이후 {"text", "info": {"prompt", "gen"}, "ms"} 또는 {"error"}
 남은 메모리(/proc/meminfo MemAvailable)를 0.5초마다 out/sv_mem_<시각>.jsonl, 요청마다 out/sv_req_<시각>.jsonl.
-12/08 연결 시간 제한(리허설 4번): 접속마다 스레드, 모델은 잠금으로 하나씩.
+12/08 연결 시간 제한(테스트 4번): 접속마다 스레드, 모델은 잠금으로 하나씩.
   - 읽기 시간 제한 --idle-timeout(기본 30초): 그동안 요청이 없으면 서버가 연결을 끊는다(노드는 다음 요청 때 다시 접속).
   - TCP keepalive(10초 뒤 5초 간격 3번): 상대가 사라진 연결을 OS가 끊는다.
   - 새 접속이 오면 앞 접속을 끊는다(노드는 하나뿐이라 새 접속 = 앞 연결은 죽은 것).

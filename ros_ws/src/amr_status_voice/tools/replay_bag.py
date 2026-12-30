@@ -1,4 +1,4 @@
-"""녹화(rosbag2 mcap)를 노드와 같은 엔진·설정으로 오프라인 재생한다(12/16, AMR-02 ACS 조그 녹화 전/후 비교). ROS 노드는 띄우지 않는다.
+"""녹화(rosbag2 mcap)를 노드와 같은 엔진·설정으로 오프라인 재생한다(12/16, AMR-02 ACS 원격 조작 녹화 전/후 비교). ROS 노드는 띄우지 않는다.
   python3 tools/replay_bag.py <bag 폴더 | 입력 jsonl> <설정 yaml> <결과 json> [--tz 9]
 - 설정 yaml의 amr_status_voice.ros__parameters를 노드처럼 읽는다(engine_overrides·topics.remap·disable·change_only·고침 옵션).
 - 메시지는 노드 구독과 같은 변환(convert.table)으로 받은 시각(녹화 시각)에 넣고, 10Hz로 판단한다(timer 모드와 같음).

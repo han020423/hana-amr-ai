@@ -5,7 +5,7 @@
   새 경로를 받고 아직 한 번도 움직이지 않은 때(출발 전 경로 계산)도 '대기'.
 - 바퀴 RPM과 주행 단계가 둘 다 없을 때: 감속정지·비상정지 신호가 True면 '정지', False로 1초 지나면 '주행'(신호 뜻: 다시 움직이면 False),
   그 뒤 resume_window_s(30초) 동안 '주행', 지나면 '모름'.
-12/16 AMR-02 ACS 조그 녹화 뒤 고침(설정으로 켬, 없으면 예전 그대로 — AMR-02 설정 status_voice_amr02.yaml engine_overrides):
+12/16 AMR-02 ACS 원격 조작 녹화 뒤 고침(설정으로 켬, 없으면 예전 그대로 — AMR-02 설정 status_voice_amr02.yaml engine_overrides):
 - obstacle.motion_gate: 가까운 물체로 '정지'는 최근(obstacle.motion_recent_s) 실제로 움직였을 때만(바퀴 실제 RPM 또는 바퀴 명령).
   물체는 움직인 방향만 본다(제어 amr_ws_to_ros_acs.py와 같게): 전진 → 앞(라이다·카메라·앞 0.5m 막힘·카메라 막힘),
   후진 → 뒤, 제자리 회전 → 앞뒤 obstacle.pivot_m 안. 서 있는데 뒤로 사람이 지나가도 정지로 보지 않는다.
@@ -631,7 +631,7 @@ class FactBuilder:
             f['rot_guard'] = isinstance(rg, dict) and bool(rg.get('rotating'))
             f['map_session'] = self.session_t if self.map_busy is not None else None
             f['fault'] = {'t': self.fault_t, 'cause': self.fault_cause} if self.fault_t is not None else None
-            f['drive_aborted'] = self.drive_aborted and self.fault_t is None  # route_status를 받을 때만(조그 AMR-02는 없음)
+            f['drive_aborted'] = self.drive_aborted and self.fault_t is None  # route_status를 받을 때만(원격 조작 AMR-02는 없음)
             if rs and rs.get('busy'):  # 경로 사실(⑤): 경유지 수·다음 정지 지점까지 거리(1m 단위)
                 m = re.search(r'다음 정지 지점까지 ([0-9.]+) ?m', str(rs.get('message') or ''))
                 f['map_route'] = {'waypoints': rs.get('waypoints'), 'next_stop_m': int(round(float(m.group(1)))) if m else None}
@@ -697,7 +697,7 @@ class FactBuilder:
             self._add(f, 'stop', REASON_EN[f['reason']] + (f' ({what})' if what else ''))
         elif d == 'stopped' and pd == 'stopped' and f['reason'] != p['reason'] and self.events and self.events[-1]['kind'] == 'stop':
             self.events[-1]['detail'] = REASON_EN[f['reason']]
-        mp = f.get('map_profile') and self.map_busy is not None  # route_status를 받는 자율주행만(조그 AMR-02는 예전 규칙)
+        mp = f.get('map_profile') and self.map_busy is not None  # route_status를 받는 자율주행만(원격 조작 AMR-02는 예전 규칙)
         if d == 'moving' and pd in START_FROM and (not mp or not self.map_started or self.map_restop):
             self._add(f, 'start', 'started moving')  # 12/21 ①: map_은 한 주행에 처음, 또는 실제로 멈춘 뒤 다시 움직일 때만
             self.map_started, self.map_restop = True, False

@@ -1,4 +1,4 @@
-"""출력 토픽 4개를 받은 벽시계와 함께 jsonl로 남김(리허설 판정용). 노드와 같은 ROS 환경에서 실행.
+"""출력 토픽 4개를 받은 벽시계와 함께 jsonl로 남김(테스트 판정용). 노드와 같은 ROS 환경에서 실행.
     python3 tools/record_outputs.py <출력 jsonl> [--seconds N]
 """
 import argparse

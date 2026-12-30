@@ -159,7 +159,7 @@ def test_9_rotating_phase_rotate_once_per_drive():
 
 
 def test_11_obstacle_repeat_until_released():
-    """조그: 앞이 막힌 채 계속 서 있음 → 정지가 풀릴 때까지 같은 글을 계속 반복(12/22, 12/21 15초·3번 규칙 대신).
+    """원격 조작: 앞이 막힌 채 계속 서 있음 → 정지가 풀릴 때까지 같은 글을 계속 반복(12/22, 12/21 15초·3번 규칙 대신).
     키를 다시 눌러도 바퀴가 안 돌면 같은 정지 → 같은 글 그대로."""
     ov = J.OV + ['voice.interval_s.3=15', 'voice.obstacle_repeat_gap_s=2.0', 'voice.retry_repeat_s=5.0']
 
@@ -176,7 +176,7 @@ def test_11_obstacle_repeat_until_released():
 
 
 def test_11_jog_idle_release_stops_repeat():
-    """조그에서 키를 놓고 10초(idle_release_s) 지나면 대기로 바뀌어 반복 안내도 멈춤."""
+    """원격 조작에서 키를 놓고 10초(idle_release_s) 지나면 대기로 바뀌어 반복 안내도 멈춤."""
     ov = J.OV + ['voice.interval_s.3=15', 'voice.obstacle_repeat_gap_s=2.0']
 
     def s(t):

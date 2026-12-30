@@ -1,4 +1,4 @@
-# AMR 상태 안내 노드 설정(WBS 4.2.4). 사실 정리·틀 문장은 v6·v8 엔진, 문장 만들기 판은 llm.prompt_version(기본 v23 B′).
+# AMR 상태 안내 노드 설정(WBS 4.2.4). 사실 정리·틀 문장은 v6·v8 엔진, 문장 만들기 판은 llm.prompt_version(기본 v23_bprime).
 amr_status_voice:
   ros__parameters:
     lift_present: false          # 1호기(리프트 있음)면 true

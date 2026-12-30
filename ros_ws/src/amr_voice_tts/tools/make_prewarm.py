@@ -39,7 +39,7 @@ for what in [None, 'person'] + list(ko.WHAT_KO):
 f = ko_cases.base()
 f.update(drive='stopped', reason='safety_stop', obstacle=None)
 out.add(T.public('obstacle_stop', f, 'ko'))
-# 12/18: 틀이 아닌 LLM(ft3 번역) 문장 중 AMR-02 조그 녹화(bag_1218_1405)에서 매번 나온 것 — 처음 한 번 합성 지연(1.4~2초)을 없앰
+# 12/18: 틀이 아닌 LLM(ft3 번역) 문장 중 AMR-02 원격 조작 녹화(bag_1218_1405)에서 매번 나온 것 — 처음 한 번 합성 지연(1.4~2초)을 없앰
 LLM_COMMON = ['로봇이 출발하니 길에서 비켜 주세요.', '앞에 장애물이 있어 멈췄습니다. 비켜 주세요.', '뒤에 장애물이 있어 멈췄습니다. 비켜 주세요.']
 out.update(ko.public_ko(s) if ko.PUBLIC_SPLIT else s for s in LLM_COMMON)
 # 12/24 경고·오류 목록(AMR-02)의 주변 오류 문장(표에 적은 한국어 그대로, 끊어 말하기 안 함)

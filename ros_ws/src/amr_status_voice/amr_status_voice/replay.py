@@ -6,7 +6,7 @@ realtime: 실제 시간으로 보낸다(--speed 배속, --until 초까지). 노�
 
   ros2 run amr_status_voice replay --exp <experiments/voice_status> --run R1 --stage A        # 노드와 다른 프로세스
   ros2 run amr_status_voice replay_check --exp ... --run R1 --stage A --dump <runs.jsonl>     # 노드와 한 프로세스(개발 PC WSL)
-12/07 가짜 AMR 발행기(실제 배치 리허설): 시나리오 파일과 토픽 고르기
+12/07 가짜 AMR 발행기(실제 배치 테스트): 시나리오 파일과 토픽 고르기
   ros2 run amr_status_voice replay --exp <exp> --scen-file <exp>/v23/scen_rehearsal.py --run REH --mode realtime       --exclude /amr/vision/detections,/vlm_live/situation --window /amr/vision/detections@925-980 --cut <토픽,...>@<t0>-<t1> --t0-file <파일>
   --exclude: 안 냄(카메라·AI 쪽이 실제로 내는 토픽), --window: 그 구간에만 냄, --cut: 그 구간에 안 냄(끊김 시험), 여러 번 가능.
 개발 PC WSL은 Hyper-V 방화벽이 도메인 61 포트만 열어 둬서 다른 도메인에서는 프로세스끼리 통신이 안 된다. 그래서 replay_check는

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 12/07 노드 v23 B′ 확인용(시험 폴더, 운영 아님): 노드와 재생기를 한 프로세스로. 도메인 87·localhost만.
+# 12/07 노드 v23_bprime 확인용(시험 폴더, 운영 아님): 노드와 재생기를 한 프로세스로. 도메인 87·localhost만.
 #   bash run_check.sh <결과 폴더> <운행> <단계> [replay_check 인자...]
 OUT=$1; RUN=$2; STAGE=$3; shift 3
 H=$HOME/Desktop/llm_c30/sv_ws

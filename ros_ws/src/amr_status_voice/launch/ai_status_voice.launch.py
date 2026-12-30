@@ -2,7 +2,7 @@
 
   ros2 launch amr_status_voice ai_status_voice.launch.py ipc_addr:=<IPC 이더넷 주소> jetson_peer:=<젯슨 주소>
 
-이 노드에만 쓰는 통신 설정(제어 프로세스·VLM 설정은 건드리지 않음) — Fast DDS "G안"(12/15 IPC 실측):
+이 노드에만 쓰는 통신 설정(제어 프로세스·VLM 설정은 건드리지 않음) — Fast DDS "제어 토픽도 받는 통신 설정"(12/15 IPC 실측):
   - RMW: Fast DDS(젯슨 LLM 노드와 같음 → 액션 요청이 됨), ROS_DOMAIN_ID 61(제어와 같음).
   - 같은 IPC의 Cyclone 제어 참가자(lo만 씀)와도 토픽이 통한다: 자기 주소로 127.0.0.1과 IPC 이더넷 주소를 **둘 다 알리고**,
     처음 찾을 곳으로 127.0.0.1의 참가자 인덱스 0~95 포트(제어 Cyclone MaxAutoParticipantIndex 95)와 젯슨을 적는다. SHM은 쓰지 않는다(Cyclone이 못 씀).

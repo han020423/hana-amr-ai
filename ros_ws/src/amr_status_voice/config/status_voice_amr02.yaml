@@ -11,7 +11,7 @@ amr_status_voice:
     tick_hz: 10.0
     tick_mode: timer             # 실제 운용은 timer. lockstep은 재생 시험 전용
     engine_config: ""            # 비우면 v6 기준값(engine_v6/v2/config.json)
-    # 12/16 ACS 조그 녹화(bag_1216_0948) 뒤 고침 — 제어 정지 규칙(amr_ws_to_ros_acs.py)과 맞춤. 값은 JSON, 끄려면 줄을 빼면 예전 그대로
+    # 12/16 ACS 원격 조작 녹화(bag_1216_0948) 뒤 고침 — 제어 정지 규칙(amr_ws_to_ros_acs.py)과 맞춤. 값은 JSON, 끄려면 줄을 빼면 예전 그대로
     engine_overrides:
       - "obstacle.near_m=1.5"            # ACS 감속 정지 거리(전진 앞·후진 뒤 1.5m)와 같게(예전 1.0)
       - "obstacle.motion_gate=true"      # 가까운 물체 정지는 최근 3초 안에 실제로 움직였을 때만, 움직인 방향 물체만
@@ -34,7 +34,7 @@ amr_status_voice:
       - "safety.idle_release_s=10.0"         # 신호는 다시 움직일 때까지 true로 남음 → 조작 키가 10초 넘게 idle이면 장애물 정지를 풀고 대기로("N분째 정지" 방지)
       # 12/16 저녁 map_ 프로필(제어팀 표 acs_map_slam_interfaces.xlsx 12/16 코드 기준, 표에 있는 토픽만으로 — MAP_PROFILE.md)
       - "map_profile=true"
-      # 12/18 B·C: 조그 제자리 회전 키(left·right)는 출발 대신 회전 안내, 출발·후진·회전 안내는 말할 차례에 아직 움직이고 키가 눌린 채일 때만
+      # 12/18 B·C: 원격 조작 제자리 회전 키(left·right)는 출발 대신 회전 안내, 출발·후진·회전 안내는 말할 차례에 아직 움직이고 키가 눌린 채일 때만
       - "voice.pivot_rotate=true"
       - "voice.speak_only_if_moving=true"
       - "voice.retry_repeat_s=5.0"       # 12/18 ②: 새 키로 다시 시도했다가 또 막히면 같은 정지 문장도 30초 안에 다시(최소 5초 간격). 12/22부터 안 씀(장애물 정지 안내 계속 반복이 대신함)
@@ -93,7 +93,7 @@ amr_status_voice:
       restart_after_stop: true   # 12/08: 정지 안내가 기다리는 중 온 "다시 출발" 안내를 버리지 않고 뒤에 세움(아직 주행 중일 때만 냄), 끄려면 false
 
     llm:
-      backend: ros_action        # 12/09 구조 변경 A 기본: ros_action(젯슨 jetson.launch llm_enable:=true의 LLM 노드, ROS 2 액션). 예전 TCP 서버는 jetson_edge_llm(server에 젯슨 주소:39511)
+      backend: ros_action        # 12/09 LLM 연결 ROS 2 액션 전환 기본: ros_action(젯슨 jetson.launch llm_enable:=true의 LLM 노드, ROS 2 액션). 예전 TCP 서버는 jetson_edge_llm(server에 젯슨 주소:39511)
       model_path: ""             # 예: /mnt/c/Users/RND-001/llm_models/Qwen3-4B-Instruct-2507 (WSL), C:/... (Windows 일꾼)
       worker_cmd: ""             # hf_worker 일꾼 명령. 비우면 노드와 같은 파이썬으로 llm_worker.py
       server: /amr/llm/generate_text   # ros_action이면 액션 이름(/로 시작). jetson_edge_llm이면 젯슨 주소:39511(env.sh JETSON_LLM이 덮어씀)

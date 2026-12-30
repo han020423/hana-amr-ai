@@ -2,7 +2,7 @@
 - 발행: node.py의 create_publisher는 out.voice·out.voice_plain·out.voice_plain_ko(12/14 한국어)·out.status·out.summary 5개 + lockstep 시험 전용(/amr/status_voice/test/done,
   tick_mode=lockstep일 때만) 하나뿐이다. replay.py(가짜 AMR 발행기)는 시험 도구라 실제 AMR 실행(status_voice_node·launch)에 들어가지 않는다.
 - 서비스·액션: create_client·create_service·ActionServer·call_async가 패키지 어디에도 없다.
-  액션 클라이언트는 하나뿐이다(12/09 구조 변경 A): llm_backends.RosActionLLM이 젯슨 LLM 노드의 문장 만들기 액션
+  액션 클라이언트는 하나뿐이다(12/09 LLM 연결 ROS 2 액션 전환): llm_backends.RosActionLLM이 젯슨 LLM 노드의 문장 만들기 액션
   amr_llm_msgs/GenerateText(/amr/llm/generate_text)를 부른다. 제어 쪽 액션·서비스는 부르지 않는다.
 - preflight는 구독만 한다(create_publisher 없음).
 """

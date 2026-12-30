@@ -3,7 +3,7 @@
 > 12/14(0.28.0): **한국어 안내를 더했다.** 새 토픽 `/amr/voice/text_plain_ko`(한국어 글만, TTS용)와 JSON 필드 `text_ko`·`mode_ko`가 생겼다.
 > 기존 토픽 이름·필드는 그대로다(영어 `text`는 바뀌지 않음). 한국어는 기본이 틀 문장이다(`mode_ko: "template"`). 번역 모델(ft3)을 켜면(`ko.translate_model`) LLM 문장은 번역해서 검사를 통과한 것만 쓴다(`mode_ko: "translate"`). 끄려면 설정 `ko.enable: false`.
 
-> 12/09 구조 변경 A: 노드와 젯슨 LLM 사이가 TCP에서 ROS 2 액션(`/amr/llm/generate_text`, amr_llm_msgs/GenerateText)으로 바뀌었다.
+> 12/09 LLM 연결 ROS 2 액션 전환: 노드와 젯슨 LLM 사이가 TCP에서 ROS 2 액션(`/amr/llm/generate_text`, amr_llm_msgs/GenerateText)으로 바뀌었다.
 > **제어 쪽에서 받는 출력 4개는 이름·형식이 그대로다.** 젯슨은 `jetson.launch ... llm_enable:=true`로 LLM 노드를 같이 켠다.
 
 ## 1. 노드가 내는 토픽(5개뿐. 이 밖의 발행·서비스 호출은 없고, 액션은 젯슨 LLM 문장 만들기 하나만 부름)
@@ -16,7 +16,7 @@
 | `/amr/status/summary` | std_msgs/String(JSON) | 관제용 구간 요약 | 도착 때 + 주행 중 5분마다 |
 
 - 발행 QoS: RELIABLE, VOLATILE, depth 10. 받는 쪽은 RELIABLE·BEST_EFFORT 모두 된다. 지난 메시지는 다시 내지 않는다.
-- 통신(12/15): AMR-02처럼 제어가 Cyclone + loopback 전용이면 노드만 Fast DDS "G안"(127.0.0.1·IPC 주소를 둘 다 알림)으로 켠다. **제어 쪽 설정은 바꾸지 않는다** — 제어 Cyclone 환경(lo)에서도 노드 입력·출력 토픽이 그대로 통한다(INSTALL_AMR 2-2, 제어 저장소 `ai_status_voice/`).
+- 통신(12/15): AMR-02처럼 제어가 Cyclone + loopback 전용이면 노드만 Fast DDS "제어 토픽도 받는 통신 설정"(127.0.0.1·IPC 주소를 둘 다 알림)으로 켠다. **제어 쪽 설정은 바꾸지 않는다** — 제어 Cyclone 환경(lo)에서도 노드 입력·출력 토픽이 그대로 통한다(INSTALL_AMR 2-2, 제어 저장소 `ai_status_voice/`).
 - 영어 문장은 `text`(`lang: "en"`), 한국어 문장은 같은 JSON의 `text_ko`에 함께 넣는다(12/14). 한국어 글만은 `/amr/voice/text_plain_ko`.
 - 한국어는 지금 종류별 틀 문장이다(숫자·장애물 종류·방향만 끼움, 짧은 존댓말). 번역 모델(ft3, `ko.translate_model`에 폴더를 넣을 때)은 LLM 영어 문장을 옮겨 검사(숫자 같음·낱말 규칙 lift→리프트 등·영어 남음·길이)를 통과한 것만 쓰고, 걸리면 틀 문장으로 낸다(`mode_ko`로 구분, 걸린 이유는 `why_ko`).
 
